@@ -4,7 +4,7 @@ const input = await readFile("day01/input", "utf8");
 
 const ids: number[] = input.trim().split("\n").map(id => Number(id));
 
-const idCount : Record<number, number> = {};
+const idCount: Record<number, number> = {};
 
 ids.forEach(id => {
     if (!idCount[id]) {

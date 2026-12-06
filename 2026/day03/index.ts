@@ -8,15 +8,24 @@ type MapCoordinate = [number, number];
 const map = input.trim().split("\n").map(line => [...line] as MapItem[]);
 
 function isSquare(firstTree: MapCoordinate, secondTree: MapCoordinate): boolean {
-    const distanceBetweenTrees = secondTree[1] - firstTree[1];
+    const firstToSecondTreeVector = [secondTree[0] - firstTree[0], secondTree[1] - firstTree[1]];
+    const firstToSecondTreeVectorRotated = [firstToSecondTreeVector[1], -1 * firstToSecondTreeVector[0]!];
 
-    if (map[firstTree[0] + distanceBetweenTrees] &&
-        map[secondTree[0] + distanceBetweenTrees] &&
-        map[firstTree[0] + distanceBetweenTrees]![firstTree[1]] === "#" &&
-        map[secondTree[0] + distanceBetweenTrees]![secondTree[1]] === "#" 
-       ) return true;
+    const firstTreePlussFirstToSecondTreeVector: MapCoordinate = [firstTree[0] + firstToSecondTreeVectorRotated[0]!, firstTree[1] + firstToSecondTreeVectorRotated[1]!];
+    const secondTreePlussFirstToSecondTreeVector: MapCoordinate = [secondTree[0] + firstToSecondTreeVectorRotated[0]!, secondTree[1] + firstToSecondTreeVectorRotated[1]!];
 
-   return false;
+    const firstTreePlussFirstToSecondTreeVectorRow = map[firstTreePlussFirstToSecondTreeVector[0]];
+    const secondTreePlussFirstToSecondTreeVectorRow = map[secondTreePlussFirstToSecondTreeVector[0]];
+    if (!firstTreePlussFirstToSecondTreeVectorRow || !secondTreePlussFirstToSecondTreeVectorRow) {
+        return false;
+    }
+
+    if (firstTreePlussFirstToSecondTreeVectorRow[firstTreePlussFirstToSecondTreeVector[1]] === "#" && 
+        secondTreePlussFirstToSecondTreeVectorRow[secondTreePlussFirstToSecondTreeVector[1]] === "#") {
+        return true;
+    }
+
+    return false;
 }
 
 function getNextTree(mapCoordinate: MapCoordinate): MapCoordinate | undefined {
@@ -56,5 +65,39 @@ function part1(): number {
     return squareCount;
 }
 
-console.log(part1());
+// #.###
+// .##.#
+// ##.##
+// .#.#.
+// .##.#
+function part2(): number {
+    let squareCount = 0;
 
+    for (let row = 0; row < map.length; row++) {
+        for (let col = 0; col < map[row]!.length; col++) {
+            if (map[row]![col] === "#") {
+                for (let j = row; j < map.length; j++) {
+                    let columnToCheck = col;
+                    for (let i = 0; i < map[row]!.length; i++) {
+                        let nextTree = getNextTree([j, columnToCheck]);
+                        if (nextTree) {
+                            if (isSquare([row,col], nextTree)) {
+                                squareCount++;
+                            }
+
+                            columnToCheck = nextTree[1];
+                        }
+                        else {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return squareCount;
+}
+
+console.log(part1());
+console.log(part2());

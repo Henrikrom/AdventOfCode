@@ -37,6 +37,7 @@ function getPermutations(illegibleColors: number, colors: BarcodeContent[]): str
     let tmpCount = 0;
     let permutations: string[] = [];
     while (tmpCount < 5) {
+        console.log("\n");
         tmpCount++;
 
         // console.log(permutations);
@@ -63,25 +64,31 @@ function getPermutations(illegibleColors: number, colors: BarcodeContent[]): str
 
         const lastColor = colors[colors.length - 1];
         const lastIndex = indexes[indexes.length - 1];
-        console.log(`indexes: ${indexes} | colors: ${colors}`);
-        console.log(`indexes length - 1: ${indexes.length - 1}`);
-        console.log(`colors length - 1: ${colors.length - 1}`);
+        console.log(`indexes: ${indexes}`);
+        // console.log(`indexes length - 1: ${indexes.length - 1}`);
+        // console.log(`colors length - 1: ${colors.length - 1}`);
         if (!lastColor === undefined || !lastIndex === undefined) {
             throw new Error("what?");
         }
 
         // Increment indexes
-        for (let i = illegibleColors - 1; i > 1; i--) {
-            if (colors[i] === lastColor) {
-                console.log("Index at max");
-                indexes[i] = 0
-                indexes[i - 1]!++;
+        for (let i = illegibleColors - 1; i > 0; i--) {
+            const color = indexes[i];
+            console.log(`Increment loop | i: ${i} -> ${color}`);
+            if (color !== undefined) {
+                console.log(`Color exist | i: ${i} -> ${color}`);
+                if (colors[color] === lastColor) {
+                    console.log("Index at max");
+                    indexes[i] = 0
+                    indexes[i - 1]!++;
+                }
+                else {
+                    console.log("incrementing");
+                    indexes[i]!++;
+                    break;
+                }
             }
-            else {
-                console.log("incrementing");
-                indexes[i]!++;
-                break;
-            }
+            console.log(`indexes from loop: ${indexes}`);
         }
     }
 

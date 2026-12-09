@@ -76,7 +76,6 @@ function getPermutations(illegibleColors: number, colors: BarcodeContent[]): str
         console.log(`pushing permutataion ${permutation}`);
         permutations.push(permutation);
 
-        // console.log(permutations);
         if (indexes.filter(index => index === colors.length - 1).length === indexes.length) {
             console.log("indexes are at max");
             break;
@@ -84,9 +83,6 @@ function getPermutations(illegibleColors: number, colors: BarcodeContent[]): str
 
         const lastColor = colors[colors.length - 1];
         const lastIndex = indexes[indexes.length - 1];
-        console.log(`indexes: ${indexes}`);
-        // console.log(`indexes length - 1: ${indexes.length - 1}`);
-        // console.log(`colors length - 1: ${colors.length - 1}`);
         if (!lastColor === undefined || !lastIndex === undefined) {
             throw new Error("what?");
         }
@@ -98,75 +94,116 @@ function getPermutations(illegibleColors: number, colors: BarcodeContent[]): str
     return permutations;
 }
 
+function part1(): number {
+    // for each barcode
+    // Get all permutations if contains one or more ?
+    // filter on those that generates barcode
+    // loop all and see which one gives the shortest generating pattern
 
-// for each barcode
-// Get all permutations if contains one or more ?
-// filter on those that generates barcode
-// loop all and see which one gives the shortest generating pattern
-
-let sum = 0;
-barcodes.forEach(barcode => {
-    const numberOfIllegibleColors = barcode.filter(char => char === "?").length;
-    if (numberOfIllegibleColors === 0) {
-        sum += findShortestGeneratingPattern(barcode.join("")).length;
-    }
-    else if (numberOfIllegibleColors === barcode.length) {
-        sum += 1;
-    }
-    else {
-        let uniqueColors: Record<string, boolean> = {}
-        barcode.forEach(color => {
-            if (color !== "?" && !uniqueColors[color]) {
-                uniqueColors[color] = true;
-            }
-        });
-        const uniqueColorsList = Object.keys(uniqueColors);
-        console.log(`Unique color list for barcode ${barcode} -> ${uniqueColorsList}`);
-
-        const permutationsForBarcode = getPermutations(numberOfIllegibleColors, [...uniqueColorsList] as BarcodeContent[]);
-        console.log(`permutationForBarcode: ${permutationsForBarcode} | number of perms: ${permutationsForBarcode.length}`);
-
-        let generatingPermuations: string[] = [];
-        for (let i = 0; i < permutationsForBarcode.length; i++) {
-            let illegibleColorsCount = 0;
-            let permutationTmp = "";
-            for (let k = 0; k < barcode.length; k++) {
-                const barcodeLetter = barcode[k];
-                if (barcodeLetter !== "?") {
-                    permutationTmp += barcodeLetter;
+    let sum = 0;
+    barcodes.forEach(barcode => {
+        const numberOfIllegibleColors = barcode.filter(char => char === "?").length;
+        if (numberOfIllegibleColors === 0) {
+            sum += findShortestGeneratingPattern(barcode.join("")).length;
+        }
+        else if (numberOfIllegibleColors === barcode.length) {
+            sum += 1;
+        }
+        else {
+            let uniqueColors: Record<string, boolean> = {}
+            barcode.forEach(color => {
+                if (color !== "?" && !uniqueColors[color]) {
+                    uniqueColors[color] = true;
                 }
-                else {
-                    console.log("Using permuation");
-                    permutationTmp += permutationsForBarcode[i]![illegibleColorsCount];
-                    illegibleColorsCount++;
+            });
+            const uniqueColorsList = Object.keys(uniqueColors);
+            console.log(`Unique color list for barcode ${barcode} -> ${uniqueColorsList}`);
+
+            const permutationsForBarcode = getPermutations(numberOfIllegibleColors, [...uniqueColorsList] as BarcodeContent[]);
+            console.log(`permutationForBarcode: ${permutationsForBarcode} | number of perms: ${permutationsForBarcode.length}`);
+
+            let generatingPermuations: string[] = [];
+            for (let i = 0; i < permutationsForBarcode.length; i++) {
+                let illegibleColorsCount = 0;
+                let permutationTmp = "";
+                for (let k = 0; k < barcode.length; k++) {
+                    const barcodeLetter = barcode[k];
+                    if (barcodeLetter !== "?") {
+                        permutationTmp += barcodeLetter;
+                    }
+                    else {
+                        console.log("Using permuation");
+                        permutationTmp += permutationsForBarcode[i]![illegibleColorsCount];
+                        illegibleColorsCount++;
+                    }
+                    console.log(`i: ${i} | k: ${k} | illegibleColorsCount: ${illegibleColorsCount} | permutationTmp: ${permutationTmp}`);
                 }
-                console.log(`i: ${i} | k: ${k} | illegibleColorsCount: ${illegibleColorsCount} | permutationTmp: ${permutationTmp}`);
+
+                console.log(`permutationTmp: ${permutationTmp}`);
+                generatingPermuations.push(permutationTmp);
             }
 
-            console.log(`permutationTmp: ${permutationTmp}`);
-            generatingPermuations.push(permutationTmp);
+            console.log(`Generating permutations: ${generatingPermuations}`);
+
+            let optimalPermutation = "";
+            generatingPermuations.forEach(permutation => {
+                console.log(`Checking perm ${permutation} for shorted generating option`);
+                let shortestPermutationVersion = findShortestGeneratingPattern(permutation);
+                console.log(`found shortest generating option ${shortestPermutationVersion}`);
+                if (optimalPermutation === "") {
+                    optimalPermutation = shortestPermutationVersion
+                }
+                else if (shortestPermutationVersion.length < optimalPermutation.length) {
+                    optimalPermutation = shortestPermutationVersion;
+                }
+            });
+
+            console.log(`Final optimal permuation: ${optimalPermutation}`);
+
+            sum += optimalPermutation.length;
+        }
+    });
+
+    return sum;
+}
+
+
+function getWrapMatrix(line: string, columns: number): string[][] {
+    let wrapMatrix: string[][] = [];
+    const rowCount = Math.ceil(line.length / columns);
+    for (let i = 0; i < rowCount; i++) {
+        const row = line.slice(i * columns, (i + 1) * columns);
+        wrapMatrix.push([...row]);
+    }
+
+    return wrapMatrix;
+}
+
+function part2(): number {
+    const barcode: string = barcodes.flat().join("");
+
+    let shortestColumnLength = barcode.length;
+    for (let i = barcode.length; i > 0; i--) {
+        const wrapMatrix = getWrapMatrix(barcode, i);
+
+        let allColumnsHaveUniqueColors = true;
+        for (let col = 0; col < i; col++) {
+            const column = wrapMatrix.map(row => row[col]);
+            const columnFiltered = column.filter(color => color !== undefined && color !== "?")
+            const columnHasOnlyOneUniqueColor = new Set(columnFiltered).size <= 1;
+            if (!columnHasOnlyOneUniqueColor) {
+                allColumnsHaveUniqueColors = false;
+                break;
+            }
         }
 
-        console.log(`Generating permutations: ${generatingPermuations}`);
-
-        let optimalPermutation = "";
-        generatingPermuations.forEach(permutation => {
-            console.log(`Checking perm ${permutation} for shorted generating option`);
-            let shortestPermutationVersion = findShortestGeneratingPattern(permutation);
-            console.log(`found shortest generating option ${shortestPermutationVersion}`);
-            if (optimalPermutation === "") {
-                optimalPermutation = shortestPermutationVersion
-            }
-            else if (shortestPermutationVersion.length < optimalPermutation.length) {
-                optimalPermutation = shortestPermutationVersion;
-            }
-        });
-
-        console.log(`Final optimal permuation: ${optimalPermutation}`);
-
-        sum += optimalPermutation.length;
+        if (allColumnsHaveUniqueColors) {
+            shortestColumnLength = i;
+        }
     }
-});
 
+    return shortestColumnLength;
+}
 
-console.log(`Sum: ${sum}`);
+// console.log(part1());
+console.log(part2());

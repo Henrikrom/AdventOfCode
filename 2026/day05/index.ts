@@ -1,4 +1,6 @@
+// test input: [9] [*9] [/2] [1->9] [oct] [bksp]
 // input:  [bksp] [9] [2] [*5] [oct] [1->9] [0->3] [*9] [/2]
+
 
 type Button = | { op: "[A]"; value: number }
               | { op: "[*A]"; value: number }
@@ -6,6 +8,7 @@ type Button = | { op: "[A]"; value: number }
               | { op: "[A->B]"; value: number; secondValue: number }
               | { op: "[oct]" }
               | { op: "[bksp]" };
+
 
 const operations: Button[] = [
     { op: "[bksp]" },
@@ -130,35 +133,35 @@ function getButtons(number: number): Button[] {
     let buttons = [...operations];
 
     if (number === 0) {
-        buttons.filter(operation => operation.op === "[A]");
+        buttons = buttons.filter(operation => operation.op === "[A]");
     }
 
     if (number > 999) {
-        buttons.filter(operation => operation.op !== "[A]");
+        buttons = buttons.filter(operation => operation.op !== "[A]");
     }
 
     if (number < 10) {
-        buttons.filter(operation => operation.op !== "[bksp]");
+        buttons = buttons.filter(operation => operation.op !== "[bksp]");
     }
 
     if (number > 4095) {
-        buttons =  operations.filter(operation => operation.op !== "[oct]");
+        buttons = buttons =  operations.filter(operation => operation.op !== "[oct]");
     }
 
     if (number > 1999) {
-        buttons =  operations.filter(operation => "value" in operation && operation.op !== "[*A]" && operation.value !== 5);
+        buttons =  buttons.filter(operation => !("value" in operation && operation.op === "[*A]" && operation.value === 5));
     }
 
     if (number > 1111) {
-        buttons =  operations.filter(operation => "value" in operation && operation.op !== "[*A]" && operation.value !== 9);
+        buttons =  buttons.filter(operation => !("value" in operation && operation.op === "[*A]" && operation.value === 9));
     }
 
-    if (String(number).includes("0")) {
-        buttons =  operations.filter(operation => "value" in operation && operation.op !== "[A->B]" && operation.value !== 0);
+    if (!String(number).includes("0")) {
+        buttons =  buttons.filter(operation => !("value" in operation && operation.op === "[A->B]" && operation.value === 0));
     }
 
-    if (String(number).includes("1")) {
-        buttons =  operations.filter(operation => "value" in operation && operation.op !== "[A->B]" && operation.value !== 1);
+    if (!String(number).includes("1")) {
+        buttons =  buttons.filter(operation => !("value" in operation && operation.op === "[A->B]" && operation.value === 1));
     }
 
     return buttons;
@@ -188,7 +191,41 @@ function part1() {
     return sum;
 }
 
-console.log(getButtons(5));
-// console.log(getButtons(1234));
+let tree: number[][] = [[0]];
+
+let numbersSeen = new Set<number>();
+
+let loopCounter = 0;
+while (true) {
+    let newLeaves: number[] = [];
+    tree[loopCounter]!.forEach(number => {
+        if (!numbersSeen.has(number) && number < 10000) {
+            let buttons = getButtons(number);
+            buttons.forEach(button => {
+                const newNumber = pressButton(number, button)
+                newLeaves.push(newNumber);
+            });
+            numbersSeen.add(number);
+        }
+    });
+
+    if (newLeaves.length === 0) {
+        break;
+    }
+
+    tree.push(newLeaves);
+
+    loopCounter++;
+}
+
+const numbers = [...numbersSeen];
+
+let sum = 0;
+
+for (let i = 0; i < numbers.length; i++) {
+    sum += numbers[i]!;
+}
+
+console.log(sum);
 
 // console.log(part1());
